@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AdBlock Plus Platform</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 2rem; text-align: center; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .card { background: white; border-radius: 10px; padding: 25px; margin: 20px 0; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .btn { background: #667eea; color: white; padding: 12px 30px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        .btn:hover { background: #5a67d8; }
+        .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin: 40px 0; }
+        .feature-box { background: white; padding: 25px; border-radius: 10px; text-align: center; }
+        .hidden { display: none; }
+        #loginForm, #registerForm { max-width: 400px; margin: 0 auto; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>AdBlock Plus Platform</h1>
+        <p>اپنی ہوسٹنگ رینوول کریں، ایڈ بلاکر ایکٹیویٹ کریں</p>
+    </div>
+
+    <div class="container">
+        <!-- ناوبار -->
+        <nav style="text-align: right; margin: 20px 0;">
+            <button class="btn" onclick="showLogin()">لاگ ان</button>
+            <button class="btn" onclick="showRegister()">رجسٹر</button>
+        </nav>
+
+        <!-- لاگ ان فارم -->
+        <div id="loginForm" class="card hidden">
+            <h2>لاگ ان</h2>
+            <input type="email" id="loginEmail" placeholder="ای میل">
+            <input type="password" id="loginPassword" placeholder="پاس ورڈ">
+            <button class="btn" onclick="login()">لاگ ان</button>
+            <p style="margin-top: 15px; text-align: center;">
+                اکاؤنٹ نہیں ہے؟ <a href="#" onclick="showRegister()">رجسٹر کریں</a>
+            </p>
+        </div>
+
+        <!-- رجسٹر فارم -->
+        <div id="registerForm" class="card hidden">
+            <h2>نیا اکاؤنٹ بنائیں</h2>
+            <input type="text" id="regName" placeholder="نام">
+            <input type="email" id="regEmail" placeholder="ای میل">
+            <input type="password" id="regPassword" placeholder="پاس ورڈ">
+            <button class="btn" onclick="register()">رجسٹر کریں</button>
+            <p style="margin-top: 15px; text-align: center;">
+                پہلے سے اکاؤنٹ ہے؟ <a href="#" onclick="showLogin()">لاگ ان</a>
+            </p>
+        </div>
+
+        <!-- ڈیش بورڈ (لاگ ان کے بعد دکھے گا) -->
+        <div id="dashboard" class="hidden">
+            <div class="card">
+                <h2>واپس خوش آمدید, <span id="userName"></span>!</h2>
+                <div style="margin: 20px 0;">
+                    <h3>آپ کا ایکٹیویشن کوڈ:</h3>
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 5px; font-family: monospace; font-size: 18px;">
+                        <span id="activationCode">ADBLOCK-XXXX-YYYY-ZZZZ</span>
+                        <button class="btn" onclick="copyCode()" style="margin-left: 15px;">کوڈ کاپی کریں</button>
+                    </div>
+                    <p style="margin-top: 10px; color: #666;">
+                        یہ کوڈ اپنے ایڈ بلاکر میں استعمال کریں
+                    </p>
+                </div>
+
+                <h3>اپنی ہوسٹنگ کو لنک کریں</h3>
+                <input type="text" id="hostingUrl" placeholder="https://yourwebsite.com" style="margin-bottom: 15px;">
+                <button class="btn" onclick="linkHosting()">لنک کریں</button>
+                
+                <div style="margin-top: 30px; padding: 15px; background: #e8f4fd; border-radius: 5px;">
+                    <h4>📊 آپ کا استعمال</h4>
+                    <p>ایڈز بلاک کیے گئے: <strong id="adsBlocked">0</strong></p>
+                    <p>حالت: <span id="status" style="color: green;">● ایکٹیو</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- فیچرز -->
+        <div class="features">
+            <div class="feature-box">
+                <h3>🚀 تیز ترین ایڈ بلاکنگ</h3>
+                <p>ہلکا پھلکا اور مؤثر نظام</p>
+            </div>
+            <div class="feature-box">
+                <h3>🔒 پرائیوسی تحفظ</h3>
+                <p>ٹریکرز اور مالی ویئر سے بچاؤ</p>
+            </div>
+            <div class="feature-box">
+                <h3>🌍 تمام ڈیوائسز</h3>
+                <p>پی سی، موبائل، ٹیبلیٹ</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // یوزر ڈیٹا
+        let currentUser = null;
+
+        // فارمز دکھانا/چھپانا
+        function showLogin() {
+            document.getElementById('loginForm').classList.remove('hidden');
+            document.getElementById('registerForm').classList.add('hidden');
+            document.getElementById('dashboard').classList.add('hidden');
+        }
+
+        function showRegister() {
+            document.getElementById('registerForm').classList.remove('hidden');
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('dashboard').classList.add('hidden');
+        }
+
+        // رجسٹریشن
+        function register() {
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+
+            if (!name || !email || !password) {
+                alert('براہ کرم تمام فیلڈز پر کریں');
+                return;
+            }
+
+            // ایکٹیویشن کوڈ جنریٹ کریں
+            const activationCode = 'ADBLOCK-' + Math.random().toString(36).substring(2, 10).toUpperCase();
+
+            // لوکل سٹوریج میں محفوظ کریں (عملی طور پر سرور پر ہوگا)
+            localStorage.setItem('user_' + email, JSON.stringify({
+                name: name,
+                email: email,
+                password: password,
+                activationCode: activationCode,
+                hostingUrl: '',
+                adsBlocked: 0,
+                status: 'active'
+            }));
+
+            alert('رجسٹریشن کامیاب! اب لاگ ان کریں');
+            showLogin();
+        }
+
+        // لاگ ان
+        function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            const userData = localStorage.getItem('user_' + email);
+            if (!userData) {
+                alert('یوزر نہیں ملا');
+                return;
+            }
+
+            const user = JSON.parse(userData);
+            if (user.password !== password) {
+                alert('غلط پاس ورڈ');
+                return;
+            }
+
+            currentUser = user;
+            showDashboard(user);
+        }
+
+        // ڈیش بورڈ دکھائیں
+        function showDashboard(user) {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('registerForm').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+
+            document.getElementById('userName').textContent = user.name;
+            document.getElementById('activationCode').textContent = user.activationCode;
+            document.getElementById('adsBlocked').textContent = user.adsBlocked;
+            document.getElementById('status').textContent = '● ' + user.status;
+        }
+
+        // کوڈ کاپی کرنا
+        function copyCode() {
+            const code = document.getElementById('activationCode').textContent;
+            navigator.clipboard.writeText(code);
+            alert('کوڈ کاپی ہو گیا: ' + code);
+        }
+
+        // ہوسٹنگ لنک کرنا
+        function linkHosting() {
+            const url = document.getElementById('hostingUrl').value;
+            if (!url) {
+                alert('براہ کرم URL ڈالیں');
+                return;
+            }
+
+            if (currentUser) {
+                // اپ ڈیٹ یوزر ڈیٹا
+                const userData = JSON.parse(localStorage.getItem('user_' + currentUser.email));
+                userData.hostingUrl = url;
+                localStorage.setItem('user_' + currentUser.email, JSON.stringify(userData));
+
+                alert('آپ کی ہوسٹنگ لنک ہو گئی: ' + url);
+                console.log('Hosting linked:', url);
+            }
+        }
+
+        // پہلے سے لاگ ان چیک کریں
+        window.onload = function() {
+            // عملی طور پر یہ سرور سیشن چیک کرے گا
+            console.log('Platform loaded');
+        };
+    </script>
+</body>
+</html>
