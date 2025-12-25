@@ -29,4 +29,5 @@ API ENDPOINTS:
 - GET  /api/verify/:code - Verify activation
 - GET  /api/filters     - Get filter list
 
-CONTACT FOR HELP: [Your Email]
+
+CONTACT FOR HELP: [mubenghouri56@gmail.com]
